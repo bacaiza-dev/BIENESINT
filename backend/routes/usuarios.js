@@ -89,11 +89,31 @@ router.get("/:id", verifyToken, async (req, res) => {
   }
 });
 
+// Helper para obtener o crear departamento
+async function getOrCreateDepartamento(nombre, id) {
+  if (id) return id; // Si ya viene ID, usarlo
+  if (!nombre) return null;
+  
+  const cleanName = nombre.trim();
+  if (!cleanName) return null;
+
+  try {
+    const existing = await query("SELECT id_departamento FROM departamentos WHERE nombre = ?", [cleanName]);
+    if (existing.length > 0) return existing[0].id_departamento;
+
+    const result = await query("INSERT INTO departamentos (nombre) VALUES (?)", [cleanName]);
+    return result.insertId;
+  } catch (error) {
+    console.error("Error en getOrCreateDepartamento:", error);
+    return null;
+  }
+}
+
 // POST /usuarios - Crear usuario
 router.post("/", verifyToken, requireAdmin, async (req, res) => {
   try {
     console.log("[DEBUG] POST /usuarios - Body recibido:", JSON.stringify(req.body, null, 2));
-    const { nombres, apellidos, email, password, cedula, telefono, rol_id, departamento_id, activo } = req.body;
+    const { nombres, apellidos, email, password, cedula, telefono, rol_id, departamento, departamento_id, activo } = req.body;
 
     const missing = [];
     if (!nombres) missing.push("nombres");
@@ -127,11 +147,14 @@ router.post("/", verifyToken, requireAdmin, async (req, res) => {
     }
 
     const passwordHash = hashPassword(password);
+    
+    // Resolver departamento
+    const finalDepartamentoId = await getOrCreateDepartamento(departamento, departamento_id);
 
     const result = await query(
       `INSERT INTO usuarios (nombres, apellidos, email, password_hash, cedula, telefono, rol_id, departamento_id, activo)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [nombres, apellidos || null, email.toLowerCase(), passwordHash, cedula || null, telefono || null, rol_id || null, departamento_id || null, activo !== false ? 1 : 0]
+      [nombres, apellidos || null, email.toLowerCase(), passwordHash, cedula || null, telefono || null, rol_id || null, finalDepartamentoId, activo !== false ? 1 : 0]
     );
 
     res.json({ success: true, message: "Usuario creado", data: { id: result.insertId } });
@@ -145,10 +168,13 @@ router.post("/", verifyToken, requireAdmin, async (req, res) => {
 router.put("/:id", verifyToken, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { nombres, apellidos, email, password, cedula, telefono, activo, rol_id, departamento_id } = req.body;
+    const { nombres, apellidos, email, password, cedula, telefono, activo, rol_id, departamento, departamento_id } = req.body;
+
+    // Resolver departamento
+    const finalDepartamentoId = await getOrCreateDepartamento(departamento, departamento_id);
 
     let sql = "UPDATE usuarios SET nombres = ?, apellidos = ?, email = ?, cedula = ?, telefono = ?, activo = ?, rol_id = ?, departamento_id = ?";
-    const params = [nombres, apellidos || null, email, cedula || null, telefono || null, activo ? 1 : 0, rol_id || null, departamento_id || null];
+    const params = [nombres, apellidos || null, email, cedula || null, telefono || null, activo ? 1 : 0, rol_id || null, finalDepartamentoId];
 
     if (password) {
       sql += ", password_hash = ?";

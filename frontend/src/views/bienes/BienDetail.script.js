@@ -110,9 +110,11 @@ export default {
             modelo: rawBien.modelo || 'N/A',
             serie: rawBien.serie || 'N/A',
             anioFabricacion: rawBien.anio_fabricacion || (rawBien.fecha_adquisicion ? new Date(rawBien.fecha_adquisicion).getFullYear() : 'N/A'),
-            valorAdquisicion: rawBien.valor_adquisicion || rawBien.valor || 0,
-            valorActual: rawBien.valor_adquisicion || rawBien.valor || 0, // Por ahora igual al valor de adquisición
+            valorAdquisicion: Number(rawBien.valor_adquisicion || rawBien.valor || 0),
+            valorActual: Number(rawBien.valor_adquisicion || rawBien.valor || 0), // Por ahora igual al valor de adquisición
             fecha_adquisicion: rawBien.fecha_adquisicion,
+            created_at: rawBien.created_at,
+            updated_at: rawBien.updated_at,
             descripcion: rawBien.descripcion || '',
             observaciones: rawBien.observaciones || '',
             condicion: 'Bueno', // Placeholder
@@ -141,8 +143,36 @@ export default {
       showQRModal.value = false
     }
 
-    const downloadPDF = () => {
-      toast.info('Funcionalidad de descarga PDF próximamente')
+    const downloadPDF = async () => {
+      const toastId = toast.info('Generando PDF...', { timeout: false })
+      try {
+        const response = await apiClient.get(`/bienes/${bien.value.id}/pdf`, {
+          responseType: 'blob'
+        })
+        
+        const blob = response
+        if (!(blob instanceof Blob)) throw new Error('Respuesta inválida')
+
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = `bien_${bien.value.codigo_institucional || 'reporte'}.pdf`
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+
+        toast.dismiss(toastId)
+        toast.success('PDF descargado correctamente')
+      } catch (error) {
+        console.error('Error generando PDF:', error)
+        toast.dismiss(toastId)
+        toast.error('Error al descargar el PDF')
+      }
+    }
+
+    const goBack = () => {
+      router.push('/bienes')
     }
 
     const deleteBien = async () => {
@@ -161,6 +191,34 @@ export default {
           console.error('Error eliminando bien:', error)
           toast.error('Error al eliminar el bien')
         }
+      }
+    }
+
+    const downloadDocument = async (doc) => {
+      try {
+        toast.info('Iniciando descarga...')
+        // Usar baseURL vacío porque la URL del documento ya es absoluta (empieza con /api)
+        const response = await apiClient.get(doc.url, { 
+          responseType: 'blob',
+          baseURL: '' 
+        })
+        
+        const blob = response
+        if (!(blob instanceof Blob)) {
+           throw new Error('El archivo descargado no es válido')
+        }
+
+        const url = window.URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.setAttribute('download', doc.nombre_archivo || doc.nombre || 'documento')
+        document.body.appendChild(link)
+        link.click()
+        document.body.removeChild(link)
+        window.URL.revokeObjectURL(url)
+      } catch (error) {
+        console.error('Error descargando documento:', error)
+        toast.error('Error al descargar: ' + (error.message || 'Error desconocido'))
       }
     }
 
@@ -228,6 +286,8 @@ ${window.location.origin}/bienes/${bien.value.id}`
       downloadPDF,
       goToEdit,
       deleteBien,
+      goBack,
+      downloadDocument,
     }
   },
 }

@@ -166,6 +166,78 @@ router.put("/:id", verifyToken, requireAdmin, async (req, res) => {
   }
 });
 
+// GET /ubicaciones/:id/custodios - Obtener historial de custodios
+router.get("/:id/custodios", verifyToken, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const rows = await query(
+      `SELECT aa.*, 
+              CONCAT(u.nombres, ' ', u.apellidos) as usuario_nombre, u.email as usuario_email,
+              p.nombre_periodo
+       FROM aulas_asignadas aa
+       JOIN usuarios u ON aa.usuario_id = u.id_usuario
+       JOIN periodos_academicos p ON aa.periodo_id = p.id_periodo
+       WHERE aa.ubicacion_id = ?
+       ORDER BY p.fecha_inicio DESC, aa.created_at DESC`,
+      [id]
+    );
+
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error al obtener custodios",
+      error: error.message,
+    });
+  }
+});
+
+// POST /ubicaciones/:id/custodios - Asignar custodia
+router.post("/:id/custodios", verifyToken, requireAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { usuario_id, periodo_id, observaciones } = req.body;
+
+    if (!usuario_id || !periodo_id) {
+      return res.status(400).json({ 
+        success: false, 
+        message: "Usuario y Periodo son requeridos" 
+      });
+    }
+
+    // Verificar si ya existe asignación para este periodo (UNIQUE constraint)
+    const existing = await query(
+      "SELECT id FROM aulas_asignadas WHERE ubicacion_id = ? AND periodo_id = ?",
+      [id, periodo_id]
+    );
+
+    if (existing.length) {
+      // Actualizar existente
+      await query(
+        "UPDATE aulas_asignadas SET usuario_id = ?, observaciones = ?, activo = 1 WHERE id = ?",
+        [usuario_id, observaciones || null, existing[0].id]
+      );
+    } else {
+      // Crear nueva
+      await query(
+        "INSERT INTO aulas_asignadas (ubicacion_id, usuario_id, periodo_id, observaciones, activo) VALUES (?, ?, ?, ?, 1)",
+        [id, usuario_id, periodo_id, observaciones || null]
+      );
+    }
+
+    res.json({
+      success: true,
+      message: "Custodia asignada correctamente",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error al asignar custodia",
+      error: error.message,
+    });
+  }
+});
+
 // DELETE /ubicaciones/:id - Eliminar ubicación
 router.delete("/:id", verifyToken, requireAdmin, async (req, res) => {
   try {

@@ -43,11 +43,15 @@
           <!-- Reportes (Solo Admin) -->
           <NavGroup v-if="authStore.isAdmin" icon="bx-bar-chart-alt-2" label="Reportes" :items="reportesItems" />
 
+
+
+          <!-- Espacios (Salas para todos) -->
+          <NavGroup icon="bx-building" label="Espacios" :items="espaciosItems" />
+
           <!-- Mantenimiento (Solo Admin) -->
           <NavGroup v-if="authStore.isAdmin" icon="bx-wrench" label="Mantenimiento" :items="mantenimientoItems" />
 
-          <!-- Aulas por Custodio (Solo Usuario normal) -->
-          <NavItem v-if="!authStore.isAdmin" :to="{ name: 'AulasAsignadas' }" icon="bx-door-open" label="Mis Aulas" />
+
 
           <!-- Profile -->
           <NavItem :to="{ name: 'Profile' }" icon="bx-user-circle" label="Mi Perfil" />
@@ -59,8 +63,9 @@
 
       <!-- Logout Button -->
       <div class="p-3 border-t border-gray-200 dark:border-gray-700 flex-shrink-0">
+
         <button @click="handleLogout"
-          class="w-full flex items-center px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors duration-200">
+          class="w-full flex items-center px-3 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors duration-200">
           <i class="bx bx-log-out mr-3 text-lg"></i>
           <span class="truncate">Cerrar Sesión</span>
         </button>
@@ -121,8 +126,6 @@ const usuariosItems = computed(() => [
 const configuracionItems = computed(() => {
   const items = [
     { to: { name: 'UbicacionesList' }, icon: 'bx-map', label: 'Ubicaciones' },
-    { to: { name: 'SalasList' }, icon: 'bx-building-house', label: 'Salas' },
-    { to: { name: 'AulasAsignadas' }, icon: 'bx-door-open', label: 'Aulas por Custodio' },
   ]
 
   if (authStore.isAdmin) {
@@ -132,6 +135,20 @@ const configuracionItems = computed(() => {
       { to: { name: 'AlertasList' }, icon: 'bx-bell', label: 'Alertas' },
       { to: { name: 'SystemSettings' }, icon: 'bx-cog', label: 'Sistema' }
     )
+  }
+
+  return items
+})
+
+const espaciosItems = computed(() => {
+  const items = [
+    { to: { name: 'SalasList' }, icon: 'bx-building-house', label: 'Salas y Laboratorios' },
+  ]
+
+  if (!authStore.isAdmin) {
+    items.push({ to: { name: 'AulasAsignadas' }, icon: 'bx-door-open', label: 'Mis Aulas Asignadas' })
+  } else {
+    items.push({ to: { name: 'AulasAsignadas' }, icon: 'bx-door-open', label: 'Aulas Asignadas' })
   }
 
   return items

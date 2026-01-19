@@ -98,6 +98,14 @@
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Creado
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                Actualizado
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                 Acciones
               </th>
             </tr>
@@ -128,8 +136,7 @@
                   <div class="flex-shrink-0 h-10 w-10">
                     <div class="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
                       <span class="text-sm font-medium text-blue-600 dark:text-blue-400">
-                        {{ user.nombre.charAt(0).toUpperCase()
-                        }}{{ user.apellido?.charAt(0).toUpperCase() }}
+                        {{ user.nombre.charAt(0).toUpperCase() }}{{ user.apellido?.charAt(0).toUpperCase() }}
                       </span>
                     </div>
                   </div>
@@ -162,6 +169,12 @@
                   :class="getEstadoClass(user.estado)">
                   {{ user.estado }}
                 </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                {{ formatDate(user.created_at) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white">
+                {{ formatDate(user.updated_at) }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                 <div class="flex space-x-2">
@@ -259,13 +272,9 @@
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Departamento *</label>
-              <select v-model="form.departamento_id" required
-                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white">
-                <option value="">Seleccionar departamento</option>
-                <option v-for="dep in departamentos" :key="dep.id_departamento || dep.id" :value="dep.id_departamento">
-                  {{ dep.nombre }}
-                </option>
-              </select>
+              <input v-model="form.departamento" type="text" required
+                class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+                placeholder="Ej. Finanzas, RRHH" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Rol *</label>
@@ -564,14 +573,18 @@ const toggleUserStatus = async (user: User) => {
   try {
     const newStatus = user.estado === 'activo' ? 'inactivo' : 'activo'
     const departamentoId = (user as any).departamento_id || ''
+
+    // Fix: Corregir nombres de campos para coincidir con lo que espera el backend
+    // y usar rol_id en lugar de nombre de rol
     const response = await apiClient.put(`/usuarios/${user.id}`, {
-      nombre: user.nombre,
-      apellido: user.apellido,
+      nombres: user.nombre,
+      apellidos: user.apellido,
       email: user.email,
-      documento: user.documento,
+      cedula: user.documento,
       telefono: user.telefono,
       departamento_id: departamentoId,
-      rol: user.rol,
+      departamento: user.departamento,
+      rol_id: (user as any).rol_id,
       activo: newStatus === 'activo'
     })
 
@@ -620,7 +633,8 @@ const saveUser = async () => {
       email: form.value.email,
       cedula: form.value.documento,
       telefono: form.value.telefono,
-      departamento_id: form.value.departamento_id,
+      departamento: form.value.departamento,
+      // departamento_id: form.value.departamento_id, // Enviamos nombre para lookup/create
       rol_id: roles.value.find((r: Role) => r.nombre === form.value.rol)?.id || form.value.rol, // Intentar obtener ID si está seleccionado por nombre
       password: form.value.password,
       activo: true

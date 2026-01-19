@@ -94,11 +94,15 @@ export interface Ubicacion {
   nombre: string
   descripcion: string
   edificio: string
-  piso: number
-  tipo: 'oficina' | 'aula' | 'laboratorio' | 'almacen' | 'biblioteca' | 'taller'
+  piso: number | string
+  tipo: 'oficina' | 'aula' | 'laboratorio' | 'almacen' | 'biblioteca' | 'taller' | string
   capacidad: number
   estado: 'activo' | 'inactivo' | 'mantenimiento'
   bienesAsignados: number
+  numero_aula?: string
+  aula?: string
+  sede?: string
+  area?: string
 }
 
 export interface AuthState {

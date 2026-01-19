@@ -1,4 +1,4 @@
-// routes/asignaciones.js - Asignaciones de bienes a usuarios (tabla: bien_usuario)
+// routes/asignaciones.js - Asignaciones de bienes a usuarios (tabla: asignaciones_bien)
 const express = require("express");
 const router = express.Router();
 const { query } = require("../config/database");
@@ -9,12 +9,12 @@ router.get("/", verifyToken, async (req, res) => {
   try {
     const { usuario_id, bien_id, activo, search } = req.query;
     
-    // Tabla real: bien_usuario (no asignaciones_bienes)
+    // Tabla real: asignaciones_bien
     let sql = `
-      SELECT bu.*, 
+      SELECT bu.id_asignacion as id, bu.*, 
              b.nombre as bien_nombre, b.codigo_institucional as bien_codigo,
              CONCAT(u.nombres, ' ', u.apellidos) as usuario_nombre, u.email as usuario_email
-      FROM bien_usuario bu
+      FROM asignaciones_bien bu
       LEFT JOIN bienes b ON bu.id_bien = b.id_bien
       LEFT JOIN usuarios u ON bu.id_usuario = u.id_usuario
       WHERE 1=1
@@ -60,11 +60,20 @@ router.get("/", verifyToken, async (req, res) => {
       data: rows.map(row => ({
         id: row.id,
         bien_id: row.id_bien,
-        bien_nombre: row.bien_nombre,
-        bien_codigo: row.bien_codigo,
+        bien: {
+            id: row.id_bien,
+            nombre: row.bien_nombre,
+            codigo_institucional: row.bien_codigo,
+            codigo: row.bien_codigo // Alias for frontend compatibility
+        },
         usuario_id: row.id_usuario,
-        usuario_nombre: row.usuario_nombre,
-        usuario_email: row.usuario_email,
+        usuario: {
+            id: row.id_usuario,
+            nombre: row.usuario_nombre ? row.usuario_nombre.split(' ')[0] : 'Sin',
+            apellido: row.usuario_nombre ? row.usuario_nombre.split(' ').slice(1).join(' ') : 'Nombre',
+            email: row.usuario_email,
+            documento: 'N/A' // Added placeholder as query doesn't fetch cedula yet
+        },
         fecha_asignacion: row.fecha_asignacion,
         fecha_devolucion: row.fecha_devolucion,
         estado: row.activo === 1 ? 'activa' : 'devuelta',
@@ -89,13 +98,13 @@ router.get("/:id", verifyToken, async (req, res) => {
   try {
     const { id } = req.params;
     const [row] = await query(`
-      SELECT bu.*, 
+      SELECT bu.id_asignacion as id, bu.*, 
              b.nombre as bien_nombre, b.codigo_institucional as bien_codigo,
              CONCAT(u.nombres, ' ', u.apellidos) as usuario_nombre
-      FROM bien_usuario bu
+      FROM asignaciones_bien bu
       LEFT JOIN bienes b ON bu.id_bien = b.id_bien
       LEFT JOIN usuarios u ON bu.id_usuario = u.id_usuario
-      WHERE bu.id = ?
+      WHERE bu.id_asignacion = ?
     `, [id]);
     
     if (!row) {
@@ -118,10 +127,10 @@ router.post("/", verifyToken, requireAdmin, async (req, res) => {
     }
 
     // Desactivar asignaciones anteriores del mismo bien
-    await query("UPDATE bien_usuario SET activo = 0, fecha_devolucion = NOW() WHERE id_bien = ? AND activo = 1", [id_bien]);
+    await query("UPDATE asignaciones_bien SET activo = 0, fecha_devolucion = NOW() WHERE id_bien = ? AND activo = 1", [id_bien]);
 
     const result = await query(
-      `INSERT INTO bien_usuario (id_bien, id_usuario, activo, observaciones)
+      `INSERT INTO asignaciones_bien (id_bien, id_usuario, activo, observaciones)
        VALUES (?, ?, 1, ?)`,
       [id_bien, id_usuario, observaciones || null]
     );
@@ -136,21 +145,31 @@ router.post("/", verifyToken, requireAdmin, async (req, res) => {
 router.put("/:id", verifyToken, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { activo, observaciones } = req.body;
+    const { activo, observaciones, estado, fecha_devolucion } = req.body;
 
-    let sql = "UPDATE bien_usuario SET observaciones = ?";
+    let sql = "UPDATE asignaciones_bien SET observaciones = ?";
     const params = [observaciones || null];
 
-    if (activo !== undefined) {
+    // Handle 'activo' or 'estado'
+    let isActivo = activo;
+    if (estado === 'devuelta' || estado === 'inactiva') {
+        isActivo = false;
+    } else if (estado === 'activa') {
+        isActivo = true;
+    }
+
+    if (isActivo !== undefined) {
       sql += ", activo = ?";
-      params.push(activo ? 1 : 0);
+      params.push(isActivo ? 1 : 0);
       
-      if (!activo) {
-        sql += ", fecha_devolucion = NOW()";
+      if (!isActivo) {
+        // Use provided date or NOW()
+        sql += ", fecha_devolucion = ?";
+        params.push(fecha_devolucion || new Date());
       }
     }
 
-    sql += " WHERE id = ?";
+    sql += " WHERE id_asignacion = ?";
     params.push(id);
 
     await query(sql, params);
@@ -165,7 +184,7 @@ router.put("/:id", verifyToken, requireAdmin, async (req, res) => {
 router.delete("/:id", verifyToken, requireAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    await query("DELETE FROM bien_usuario WHERE id = ?", [id]);
+    await query("DELETE FROM asignaciones_bien WHERE id_asignacion = ?", [id]);
     res.json({ success: true, message: "Asignación eliminada" });
   } catch (error) {
     res.status(500).json({ success: false, message: "Error eliminando asignación", error: error.message });

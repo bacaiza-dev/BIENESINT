@@ -13,6 +13,7 @@ router.get("/", verifyToken, async (req, res) => {
     // Columnas reales: us.nombres, us.apellidos (no us.nombre, us.apellido)
     let sql = `
       SELECT aa.id, aa.ubicacion_id, aa.usuario_id, aa.periodo_id, aa.observaciones, aa.activo,
+             aa.created_at, aa.updated_at,
              u.id_ubicacion as 'ubicacion.id', u.tipo as 'ubicacion.tipo', 
              CONCAT(u.tipo, ' - ', COALESCE(u.numero_aula, u.descripcion, '')) as 'ubicacion.nombre',
              u.piso as 'ubicacion.piso', u.sede as 'ubicacion.edificio', u.numero_aula as 'ubicacion.aula',
@@ -50,6 +51,8 @@ router.get("/", verifyToken, async (req, res) => {
         periodo_id: row.periodo_id,
         observaciones: row.observaciones,
         activo: row.activo === 1,
+        created_at: row.created_at,
+        updated_at: row.updated_at,
         bienes_count: row.bienes_count || 0,
         ubicacion: {},
         custodio: {},

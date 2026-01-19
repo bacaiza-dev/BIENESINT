@@ -11,21 +11,26 @@ router.get("/", verifyToken, async (req, res) => {
     const { search, activo } = req.query;
     
     // Columnas reales: id_categoria, nombre_categoria, codigo, descripcion, tipo, observaciones, activo
-    let sql = "SELECT * FROM categorias WHERE 1=1";
+    let sql = `
+      SELECT c.*, 
+      (SELECT COUNT(*) FROM bienes b WHERE b.categoria_id = c.id_categoria AND b.estado != 'BAJA') as bienes_count
+      FROM categorias c 
+      WHERE 1=1
+    `;
     const params = [];
 
     if (search) {
-      sql += " AND (nombre_categoria LIKE ? OR descripcion LIKE ? OR codigo LIKE ?)";
+      sql += " AND (c.nombre_categoria LIKE ? OR c.descripcion LIKE ? OR c.codigo LIKE ?)";
       const term = `%${search}%`;
       params.push(term, term, term);
     }
 
     if (activo !== undefined) {
-      sql += " AND activo = ?";
+      sql += " AND c.activo = ?";
       params.push(activo === "true" ? 1 : 0);
     }
 
-    sql += " ORDER BY nombre_categoria";
+    sql += " ORDER BY c.nombre_categoria";
 
     const rows = await query(sql, params);
     res.json({ success: true, data: rows.map(mapCategoriaRow) });
@@ -62,6 +67,14 @@ router.post("/", verifyToken, requireAdmin, async (req, res) => {
       return res.status(400).json({ success: false, message: "Nombre es requerido" });
     }
 
+    // Validar código único
+    if (codigo) {
+      const existing = await query("SELECT id_categoria FROM categorias WHERE codigo = ?", [codigo]);
+      if (existing.length) {
+        return res.status(400).json({ success: false, message: "El código ya existe" });
+      }
+    }
+
     const result = await query(
       "INSERT INTO categorias (nombre_categoria, descripcion, codigo, tipo, observaciones, activo) VALUES (?, ?, ?, ?, ?, ?)",
       [nombreFinal, descripcion || null, codigo || null, tipo || null, observaciones || null, activo !== false ? 1 : 0]
@@ -80,6 +93,14 @@ router.put("/:id", verifyToken, requireAdmin, async (req, res) => {
     const { nombre_categoria, nombre, descripcion, codigo, tipo, observaciones, activo } = req.body;
     
     const nombreFinal = nombre_categoria || nombre;
+
+    // Validar código único
+    if (codigo) {
+      const existing = await query("SELECT id_categoria FROM categorias WHERE codigo = ? AND id_categoria != ?", [codigo, id]);
+      if (existing.length) {
+        return res.status(400).json({ success: false, message: "El código ya existe" });
+      }
+    }
 
     await query(
       "UPDATE categorias SET nombre_categoria = ?, descripcion = ?, codigo = ?, tipo = ?, observaciones = ?, activo = ? WHERE id_categoria = ?",

@@ -16,19 +16,15 @@
             <span>{{ totalSize }}</span>
           </div>
         </div>
-        <div class="mt-4 sm:mt-0 flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
-          <button
-            @click="exportarDatos"
-            class="flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-          >
+        <div
+          class="mt-4 sm:mt-0 flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
+          <button @click="exportarDatos"
+            class="flex items-center justify-center space-x-2 px-4 py-2 bg-green-600 text-white rounded-xl hover:bg-green-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
             <i class="bx bx-download text-lg"></i>
             <span class="hidden sm:inline">Exportar</span>
           </button>
-          <button
-            v-if="canUploadDocuments"
-            @click="mostrarModalSubida = true"
-            class="flex items-center justify-center space-x-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-          >
+          <button v-if="canUploadDocuments" @click="mostrarModalSubida = true"
+            class="flex items-center justify-center space-x-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl">
             <i class="bx bx-upload text-lg"></i>
             <span>Subir Documento</span>
           </button>
@@ -97,29 +93,16 @@
     </div>
 
     <!-- DataTable -->
-    <DataTable
-      title="Lista de Documentos"
-      :data="documentosFiltrados"
-      :columns="columns"
-      :loading="cargando"
-      :search-term="filtros.busqueda"
-      :page-size="filtros.limite"
-      :selectable="canEditDocuments"
-      :has-actions="true"
+    <DataTable title="Lista de Documentos" :data="documentosFiltrados" :columns="columns" :loading="cargando"
+      :search-term="filtros.busqueda" :page-size="filtros.limite" :selectable="canEditDocuments" :has-actions="true"
       empty-message="No hay documentos registrados"
       search-placeholder="Buscar por bien, tipo de documento, nombre de archivo..."
-      @update:search-term="filtros.busqueda = $event"
-      @update:page-size="filtros.limite = $event"
-      @edit="editarDocumento"
-      @view="verDocumento"
-      @delete="eliminarDocumento"
-    >
+      @update:search-term="filtros.busqueda = $event" @update:page-size="filtros.limite = $event"
+      @edit="editarDocumento" @view="verDocumento" @delete="eliminarDocumento">
       <template #header-actions>
         <div class="flex items-center space-x-2">
-          <select
-            v-model="filtros.tipo"
-            class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-          >
+          <select v-model="filtros.tipo"
+            class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm">
             <option value="">Todos los tipos</option>
             <option value="factura">Factura</option>
             <option value="garantia">Garantía</option>
@@ -129,16 +112,11 @@
             <option value="foto">Fotografía</option>
             <option value="otro">Otro</option>
           </select>
-          <input
-            v-model="filtros.fechaDesde"
-            type="date"
+          <input v-model="filtros.fechaDesde" type="date"
             class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm"
-            placeholder="Fecha desde"
-          />
-          <button
-            @click="limpiarFiltros"
-            class="flex items-center space-x-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm"
-          >
+            placeholder="Fecha desde" />
+          <button @click="limpiarFiltros"
+            class="flex items-center space-x-2 px-3 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors text-sm">
             <i class="bx bx-refresh text-sm"></i>
             <span>Limpiar</span>
           </button>
@@ -182,34 +160,24 @@
 
       <template #actions="{ item }">
         <div class="flex items-center space-x-2">
-          <button
-            @click="descargarDocumento(item)"
+          <button @click="descargarDocumento(item)"
             class="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 dark:hover:bg-blue-900 rounded-lg transition-colors"
-            title="Descargar documento"
-          >
+            title="Descargar documento">
             <i class="bx bx-download text-lg"></i>
           </button>
-          <button
-            @click="verDocumento(item)"
+          <button @click="verDocumento(item)"
             class="p-2 text-green-600 hover:text-green-800 hover:bg-green-50 dark:hover:bg-green-900 rounded-lg transition-colors"
-            title="Ver documento"
-          >
+            title="Ver documento">
             <i class="bx bx-show text-lg"></i>
           </button>
-          <button
-            v-if="canEditDocuments"
-            @click="editarDocumento(item)"
+          <button v-if="canEditDocuments" @click="editarDocumento(item)"
             class="p-2 text-orange-600 hover:text-orange-800 hover:bg-orange-50 dark:hover:bg-orange-900 rounded-lg transition-colors"
-            title="Editar documento"
-          >
+            title="Editar documento">
             <i class="bx bx-edit text-lg"></i>
           </button>
-          <button
-            v-if="canDeleteDocuments"
-            @click="eliminarDocumento(item)"
+          <button v-if="canDeleteDocuments" @click="eliminarDocumento(item)"
             class="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 dark:hover:bg-red-900 rounded-lg transition-colors"
-            title="Eliminar documento"
-          >
+            title="Eliminar documento">
             <i class="bx bx-trash text-lg"></i>
           </button>
         </div>
@@ -217,12 +185,8 @@
     </DataTable>
 
     <!-- Modal de Subir/Editar Documento -->
-    <BaseModal
-      :show="mostrarModalSubida || mostrarModalEdicion"
-      :title="documentoActual ? 'Editar Documento' : 'Subir Nuevo Documento'"
-      size="large"
-      @close="cerrarModal"
-    >
+    <BaseModal :show="mostrarModalSubida || mostrarModalEdicion"
+      :title="documentoActual ? 'Editar Documento' : 'Subir Nuevo Documento'" size="large" @close="cerrarModal">
 
       <form @submit.prevent="guardarDocumento" class="space-y-6">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -230,11 +194,8 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Bien *
             </label>
-            <select
-              v-model="formulario.bien_id"
-              required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
-            >
+            <select v-model="formulario.bien_id" required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
               <option value="">Selecciona un bien</option>
               <option v-for="bien in bienes" :key="bien.id" :value="bien.id">
                 {{ bien.nombre }} ({{ bien.codigo }})
@@ -246,11 +207,8 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Tipo de Documento *
             </label>
-            <select
-              v-model="formulario.tipo"
-              required
-              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
-            >
+            <select v-model="formulario.tipo" required
+              class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white">
               <option value="">Selecciona el tipo</option>
               <option value="factura">Factura</option>
               <option value="garantia">Garantía</option>
@@ -267,19 +225,16 @@
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Archivo *
           </label>
-          <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-xl hover:border-primary-400 transition-colors">
+          <div
+            class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-gray-600 border-dashed rounded-xl hover:border-primary-400 transition-colors">
             <div class="space-y-1 text-center">
               <i class="bx bx-cloud-upload text-4xl text-gray-400"></i>
               <div class="flex text-sm text-gray-600 dark:text-gray-400">
-                <label class="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary-500">
+                <label
+                  class="relative cursor-pointer bg-white dark:bg-gray-700 rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary-500">
                   <span class="px-2">Subir archivo</span>
-                  <input
-                    type="file"
-                    @change="handleFileChange"
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.xlsx,.xls"
-                    :required="!documentoActual"
-                    class="sr-only"
-                  />
+                  <input type="file" @change="handleFileChange" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.xlsx,.xls"
+                    :required="!documentoActual" class="sr-only" />
                 </label>
                 <p class="pl-1">o arrastra y suelta</p>
               </div>
@@ -299,27 +254,16 @@
           <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Descripción
           </label>
-          <textarea
-            v-model="formulario.descripcion"
-            rows="3"
+          <textarea v-model="formulario.descripcion" rows="3"
             class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 dark:bg-gray-700 dark:text-white"
-            placeholder="Descripción del documento"
-          ></textarea>
+            placeholder="Descripción del documento"></textarea>
         </div>
 
         <div class="flex justify-end space-x-3 pt-4">
-          <BaseButton
-            type="button"
-            variant="secondary"
-            @click="cerrarModal"
-          >
+          <BaseButton type="button" variant="secondary" @click="cerrarModal">
             Cancelar
           </BaseButton>
-          <BaseButton
-            type="submit"
-            variant="primary"
-            :loading="guardando"
-          >
+          <BaseButton type="submit" variant="primary" :loading="guardando">
             {{ guardando ? 'Guardando...' : (documentoActual ? 'Actualizar' : 'Subir') }}
           </BaseButton>
         </div>
@@ -401,13 +345,13 @@ const documentosPorTipo = computed(() => {
     manual: 0,
     foto: 0,
   }
-  
+
   documentos.value.forEach((doc: Documento) => {
     if (conteo.hasOwnProperty(doc.tipo)) {
       conteo[doc.tipo as keyof typeof conteo]++
     }
   })
-  
+
   return conteo
 })
 
@@ -459,7 +403,17 @@ const cargarDocumentos = async () => {
 
     const data = response
     if (data.success) {
-      documentos.value = data.data || []
+      documentos.value = (data.data || []).map((d: any) => ({
+        ...d,
+        fecha_subida: d.created_at,
+        bien: {
+          nombre: d.bien_nombre,
+          codigo: d.bien_codigo
+        },
+        usuario: {
+          nombre: d.subido_por_nombre
+        }
+      }))
     }
   } catch (error) {
     console.error('Error loading documentos:', error)
@@ -487,7 +441,7 @@ const cargarBienes = async () => {
 const handleFileChange = (event: Event) => {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
-  
+
   if (file) {
     if (file.size > 10 * 1024 * 1024) { // 10MB
       toast.error('El archivo es demasiado grande. Máximo 10MB.')
@@ -505,35 +459,35 @@ const guardarDocumento = async () => {
     formData.append('bien_id', formulario.bien_id)
     formData.append('tipo', formulario.tipo)
     formData.append('descripcion', formulario.descripcion)
-    
+
     if (archivoSeleccionado.value && !documentoActual.value) {
       formData.append('archivo', archivoSeleccionado.value)
     }
 
-    const endpoint = documentoActual.value 
-      ? `/documentos/${documentoActual.value.id}` 
+    const endpoint = documentoActual.value
+      ? `/documentos/${documentoActual.value.id}`
       : '/documentos'
 
     // Use apiClient.post/put but need to let browser handle Content-Type for FormData
     // We pass 'undefined' as Content-Type to override default application/json
     const config = {
-        headers: {
-            'Content-Type': undefined 
-        } as any
+      headers: {
+        'Content-Type': undefined
+      } as any
     }
 
     let response;
     if (documentoActual.value) {
-        response = await apiClient.put(endpoint, formData, config)
+      response = await apiClient.put(endpoint, formData, config)
     } else {
-        response = await apiClient.post(endpoint, formData, config)
+      response = await apiClient.post(endpoint, formData, config)
     }
 
     const data = response
     if (data.success) {
       await cargarDocumentos()
-      toast.success(documentoActual.value 
-        ? 'Documento actualizado correctamente' 
+      toast.success(documentoActual.value
+        ? 'Documento actualizado correctamente'
         : 'Documento subido correctamente'
       )
       cerrarModal()
@@ -710,11 +664,11 @@ const formatDate = (fecha: string) => {
 
 const formatFileSize = (bytes: number) => {
   if (!bytes || bytes === 0) return '0 Bytes'
-  
+
   const k = 1024
   const sizes = ['Bytes', 'KB', 'MB', 'GB']
   const i = Math.floor(Math.log(bytes) / Math.log(k))
-  
+
   return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i]
 }
 

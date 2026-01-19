@@ -17,7 +17,17 @@ services:
     networks:
       - intbienes_network
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-padmin"]
+      test:
+        [
+          "CMD",
+          "mysqladmin",
+          "ping",
+          "-h",
+          "localhost",
+          "-u",
+          "root",
+          "-padmin",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -30,6 +40,8 @@ services:
       dockerfile: Dockerfile
     container_name: intbienes_backend
     restart: unless-stopped
+    volumes:
+      - intbienes_uploads:/app/uploads
     environment:
       NODE_ENV: production
       DB_HOST: mysql
@@ -76,4 +88,6 @@ networks:
 
 volumes:
   mysql_data:
+    driver: local
+  intbienes_uploads:
     driver: local
